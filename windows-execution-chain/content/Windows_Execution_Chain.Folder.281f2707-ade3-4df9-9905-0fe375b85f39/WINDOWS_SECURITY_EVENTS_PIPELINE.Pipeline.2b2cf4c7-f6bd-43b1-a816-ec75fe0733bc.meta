@@ -1,0 +1,6 @@
+{
+  "type" : "Pipeline",
+  "uuid" : "2b2cf4c7-f6bd-43b1-a816-ec75fe0733bc",
+  "name" : "WINDOWS-SECURITY-EVENTS-PIPELINE",
+  "version" : "439cad74-8a22-4913-a8b2-23abe5f48945"
+}

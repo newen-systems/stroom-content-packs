@@ -1,0 +1,5 @@
+name=WINDOWS-SECURITY-EVENTS-XSLT
+path=/Windows Execution Chain/WINDOWS-SECURITY-EVENTS-XSLT
+type=XSLT
+uuid=6d24ebbb-7af1-4209-bff4-6f6f0266ed60
+version=V2

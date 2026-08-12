@@ -1,0 +1,7 @@
+{
+  "type" : "XSLT",
+  "uuid" : "a0d13471-50cd-47aa-b67a-d80db4677efe",
+  "name" : "UAC-BITMAP-REFERENCE-XSLT",
+  "version" : "97fb6315-9d9b-498c-bcb7-7e763824c864",
+  "description" : "records:2 (bitPosition, flag) -> reference-data:2 for the UAC_BITMAP map"
+}

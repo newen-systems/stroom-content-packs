@@ -1,0 +1,7 @@
+{
+  "type" : "Pipeline",
+  "uuid" : "d6b47035-c6d3-4e57-b035-845835390e47",
+  "name" : "UAC-BITMAP-REFERENCE-PIPELINE",
+  "version" : "d13c32d7-ad4b-4b2d-bfad-18bccf21584c",
+  "description" : "Reference loader: UAC-BITMAP-REFERENCE tsv -> UAC-BITMAP-SPLITTER -> UAC-BITMAP-REFERENCE-XSLT -> reference data store"
+}

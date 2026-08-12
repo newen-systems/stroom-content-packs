@@ -1,0 +1,40 @@
+---
+# UAC Bitmap Enrichment — Stroom content pack manifest.
+#
+# Read by `packtool.py`, and usable by deployment automation as the pack's
+# document contract — the frozen list of every (type, uuid) the pack owns, so
+# a processor filter naming a pack document can be validated against it.
+name: uac-bitmap-enrichment
+version: "1.0.0"
+description: >-
+  Decodes Active Directory UserAccountControl values in identity logs via
+  stroom:bitmap-lookup(). Ships the UAC_BITMAP reference map (bit position ->
+  flag name), the tab-delimited source data, and the loader chain
+  (feed -> data splitter -> reference XSLT -> reference data store).
+min_stroom_version: "7.12"
+root_folder: "UAC Bitmap Enrichment"
+
+# THE PACK'S CONTRACT. Import matches on (type, uuid) and never on name, so a
+# regenerated uuid does not upgrade the document — it creates a silent duplicate
+# sibling with the same name. These values are frozen for the life of the pack.
+documents:
+  - name: UAC-BITMAP-REFERENCE
+    type: Feed
+    uuid: fe4a2979-99a7-465b-bdbe-f5dcd69bee4c
+  - name: UAC-BITMAP-SPLITTER
+    type: TextConverter
+    uuid: 2846a6e4-6900-44b6-9a2b-cd2700ded62d
+  - name: UAC-BITMAP-REFERENCE-XSLT
+    type: XSLT
+    uuid: a0d13471-50cd-47aa-b67a-d80db4677efe
+  - name: UAC-BITMAP-REFERENCE-PIPELINE
+    type: Pipeline
+    uuid: d6b47035-c6d3-4e57-b035-845835390e47
+
+# This pack has no shipper-delivered feeds. UAC-BITMAP-REFERENCE is operator
+# data: upload data/uac-bitmap.tsv to it as a Raw Reference stream whenever the
+# table changes (see README.md).
+reference_data:
+  - feed: UAC-BITMAP-REFERENCE
+    file: data/uac-bitmap.tsv
+    map: UAC_BITMAP

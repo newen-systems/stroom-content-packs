@@ -1,0 +1,12 @@
+{
+  "type" : "Feed",
+  "uuid" : "fe4a2979-99a7-465b-bdbe-f5dcd69bee4c",
+  "name" : "UAC-BITMAP-REFERENCE",
+  "version" : "8dd38788-18bc-42d4-bb78-3f63e61a2f53",
+  "description" : "UserAccountControl bitmap reference data (bit position -> flag name), loaded from data/uac-bitmap.tsv",
+  "encoding" : "UTF-8",
+  "retentionDayAge" : 365,
+  "reference" : true,
+  "streamType" : "Raw Reference",
+  "status" : "RECEIVE"
+}

@@ -1,0 +1,12 @@
+{
+  "type" : "Feed",
+  "uuid" : "2337412e-6ed8-4baf-8a3a-c7f6d46a4088",
+  "name" : "WINDOWS-SECURITY-EVENTS",
+  "version" : "edca6c70-fda8-4300-b7e4-08cd3413d81f",
+  "description" : "Windows Security channel via Fluent Bit",
+  "encoding" : "UTF-8",
+  "retentionDayAge" : 365,
+  "reference" : false,
+  "streamType" : "Raw Events",
+  "status" : "RECEIVE"
+}

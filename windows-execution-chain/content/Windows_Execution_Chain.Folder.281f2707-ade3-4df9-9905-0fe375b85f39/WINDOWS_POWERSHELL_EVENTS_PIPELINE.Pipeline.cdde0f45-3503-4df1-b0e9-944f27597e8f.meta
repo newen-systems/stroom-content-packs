@@ -1,0 +1,6 @@
+{
+  "type" : "Pipeline",
+  "uuid" : "cdde0f45-3503-4df1-b0e9-944f27597e8f",
+  "name" : "WINDOWS-POWERSHELL-EVENTS-PIPELINE",
+  "version" : "59cf1683-2653-48a1-89df-e1a6138987d2"
+}

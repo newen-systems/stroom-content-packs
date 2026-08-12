@@ -1,0 +1,5 @@
+name=UAC-BITMAP-REFERENCE-PIPELINE
+path=/UAC Bitmap Enrichment/UAC-BITMAP-REFERENCE-PIPELINE
+type=Pipeline
+uuid=d6b47035-c6d3-4e57-b035-845835390e47
+version=V2

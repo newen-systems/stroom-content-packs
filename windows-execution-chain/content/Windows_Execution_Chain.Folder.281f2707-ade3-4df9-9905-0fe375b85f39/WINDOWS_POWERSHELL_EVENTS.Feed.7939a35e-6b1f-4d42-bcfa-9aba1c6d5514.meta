@@ -1,0 +1,12 @@
+{
+  "type" : "Feed",
+  "uuid" : "7939a35e-6b1f-4d42-bcfa-9aba1c6d5514",
+  "name" : "WINDOWS-POWERSHELL-EVENTS",
+  "version" : "b999854c-1785-4ac4-9afe-4a81fd924829",
+  "description" : "Windows PowerShell/Operational via Fluent Bit (4104)",
+  "encoding" : "UTF-8",
+  "retentionDayAge" : 365,
+  "reference" : false,
+  "streamType" : "Raw Events",
+  "status" : "RECEIVE"
+}

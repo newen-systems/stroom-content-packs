@@ -1,0 +1,43 @@
+{
+  "type" : "PlanB",
+  "uuid" : "fcec3542-67e8-44e3-99bc-50d09a71a2e8",
+  "name" : "proctree",
+  "version" : "4142a85c-44ca-4bca-9ac4-4e5f2fe9d709",
+  "description" : "Windows process ancestry TEMPORAL_STATE (4688 → 4104)",
+  "stateType" : "TEMPORAL_STATE",
+  "settings" : {
+    "type" : "temporalState",
+    "maxStoreSize" : 10737418240,
+    "synchroniseMerge" : false,
+    "overwrite" : true,
+    "retention" : {
+      "enabled" : true,
+      "duration" : {
+        "time" : 7,
+        "timeUnit" : "DAYS"
+      },
+      "useStateTime" : true
+    },
+    "snapshotSettings" : {
+      "useSnapshotsForLookup" : false,
+      "useSnapshotsForGet" : false,
+      "useSnapshotsForQuery" : false
+    },
+    "condense" : {
+      "enabled" : false,
+      "duration" : {
+        "time" : 1,
+        "timeUnit" : "DAYS"
+      }
+    },
+    "keySchema" : {
+      "keyType" : "VARIABLE",
+      "hashLength" : "INTEGER",
+      "temporalPrecision" : "MILLISECOND"
+    },
+    "valueSchema" : {
+      "stateValueType" : "VARIABLE",
+      "hashLength" : "INTEGER"
+    }
+  }
+}

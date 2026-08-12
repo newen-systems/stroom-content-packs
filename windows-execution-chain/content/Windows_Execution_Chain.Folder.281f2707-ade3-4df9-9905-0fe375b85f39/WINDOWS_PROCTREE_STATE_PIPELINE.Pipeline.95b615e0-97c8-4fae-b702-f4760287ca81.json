@@ -1,0 +1,63 @@
+{
+  "elements" : {
+    "add" : [ {
+      "id" : "jsonParser",
+      "type" : "JSONParser"
+    }, {
+      "id" : "splitFilter",
+      "type" : "SplitFilter"
+    }, {
+      "id" : "xsltFilter",
+      "type" : "XSLTFilter"
+    }, {
+      "id" : "planBFilter",
+      "type" : "PlanBFilter"
+    } ]
+  },
+  "properties" : {
+    "add" : [ {
+      "element" : "jsonParser",
+      "name" : "addRootObject",
+      "value" : {
+        "boolean" : true
+      }
+    }, {
+      "element" : "splitFilter",
+      "name" : "splitDepth",
+      "value" : {
+        "integer" : 1
+      }
+    }, {
+      "element" : "splitFilter",
+      "name" : "splitCount",
+      "value" : {
+        "integer" : 100
+      }
+    }, {
+      "element" : "xsltFilter",
+      "name" : "xslt",
+      "value" : {
+        "entity" : {
+          "type" : "XSLT",
+          "uuid" : "cbed5066-53f4-4cd2-914d-e6e72ec63aa2",
+          "name" : "WINDOWS-PROCTREE-STATE-XSLT"
+        }
+      }
+    } ]
+  },
+  "pipelineReferences" : {
+    "add" : [ ]
+  },
+  "links" : {
+    "add" : [ {
+      "from" : "jsonParser",
+      "to" : "splitFilter"
+    }, {
+      "from" : "splitFilter",
+      "to" : "xsltFilter"
+    }, {
+      "from" : "xsltFilter",
+      "to" : "planBFilter"
+    } ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "elements" : {
+    "add" : [ {
+      "id" : "dsParser",
+      "type" : "DSParser"
+    }, {
+      "id" : "xsltFilter",
+      "type" : "XSLTFilter"
+    }, {
+      "id" : "referenceDataFilter",
+      "type" : "ReferenceDataFilter"
+    } ]
+  },
+  "properties" : {
+    "add" : [ {
+      "element" : "dsParser",
+      "name" : "textConverter",
+      "value" : {
+        "entity" : {
+          "type" : "TextConverter",
+          "uuid" : "2846a6e4-6900-44b6-9a2b-cd2700ded62d",
+          "name" : "UAC-BITMAP-SPLITTER"
+        }
+      }
+    }, {
+      "element" : "xsltFilter",
+      "name" : "xslt",
+      "value" : {
+        "entity" : {
+          "type" : "XSLT",
+          "uuid" : "a0d13471-50cd-47aa-b67a-d80db4677efe",
+          "name" : "UAC-BITMAP-REFERENCE-XSLT"
+        }
+      }
+    } ]
+  },
+  "pipelineReferences" : {
+    "add" : [ ]
+  },
+  "links" : {
+    "add" : [ {
+      "from" : "dsParser",
+      "to" : "xsltFilter"
+    }, {
+      "from" : "xsltFilter",
+      "to" : "referenceDataFilter"
+    } ]
+  }
+}

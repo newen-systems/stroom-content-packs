@@ -1,0 +1,8 @@
+{
+  "type" : "TextConverter",
+  "uuid" : "2846a6e4-6900-44b6-9a2b-cd2700ded62d",
+  "name" : "UAC-BITMAP-SPLITTER",
+  "version" : "77493747-9310-4b9f-87dc-fc93e477d98b",
+  "description" : "Tab-delimited (bitPosition, flag[, hexValue]) -> records:2. The regex skips the header row and ignores any columns after the second.",
+  "converterType" : "DATA_SPLITTER"
+}

@@ -1,0 +1,21 @@
+<?xml version="1.1" encoding="UTF-8"?>
+<dataSplitter xmlns="data-splitter:3" version="3.0">
+
+  <!-- One record per line. -->
+  <split delimiter="\n">
+    <group>
+      <!--
+        Column 1 must be the bit POSITION (0-based), not the flag value -
+        bitmap-lookup decomposes the composite value into set-bit positions
+        and uses each position as the lookup key. ^(\d+) also skips the
+        header row, and anything after the second column (e.g. a hexValue
+        documentation column) is ignored.
+      -->
+      <regex pattern="^(\d+)\t([^\t]+)">
+        <data name="bitPosition" value="$1"/>
+        <data name="flag" value="$2"/>
+      </regex>
+    </group>
+  </split>
+
+</dataSplitter>

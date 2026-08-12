@@ -1,0 +1,57 @@
+---
+# Windows Execution Chain — Stroom content pack manifest.
+#
+# Read by `packtool.py`, and usable by deployment automation as the pack's
+# document contract — the frozen list of every (type, uuid) the pack owns, so
+# a processor filter naming a pack document can be validated against it.
+name: windows-execution-chain
+version: "1.0.0"
+description: >-
+  Windows process-execution attribution for Stroom — 4688 process creation loaded
+  into a Plan B TEMPORAL_STATE ancestry store, 4104 PowerShell script blocks
+  resolved against it, and ExecutionContext classification.
+min_stroom_version: "7.12"
+event_logging_schema: "3.4.2"
+root_folder: "Windows Execution Chain"
+
+# THE PACK'S CONTRACT. Import matches on (type, uuid) and never on name, so a
+# regenerated uuid does not upgrade the document — it creates a silent duplicate
+# sibling with the same name. These values are frozen for the life of the pack.
+documents:
+  - name: WINDOWS-SECURITY-EVENTS
+    type: Feed
+    uuid: 2337412e-6ed8-4baf-8a3a-c7f6d46a4088
+  - name: WINDOWS-POWERSHELL-EVENTS
+    type: Feed
+    uuid: 7939a35e-6b1f-4d42-bcfa-9aba1c6d5514
+  - name: proctree
+    type: PlanB
+    uuid: fcec3542-67e8-44e3-99bc-50d09a71a2e8
+  - name: WINDOWS-SECURITY-EVENTS-XSLT
+    type: XSLT
+    uuid: 6d24ebbb-7af1-4209-bff4-6f6f0266ed60
+  - name: WINDOWS-POWERSHELL-EVENTS-XSLT
+    type: XSLT
+    uuid: 3f4f08ec-7656-4109-8779-899fa398c333
+  - name: WINDOWS-PROCTREE-STATE-XSLT
+    type: XSLT
+    uuid: cbed5066-53f4-4cd2-914d-e6e72ec63aa2
+  - name: WINDOWS-SECURITY-EVENTS-PIPELINE
+    type: Pipeline
+    uuid: 2b2cf4c7-f6bd-43b1-a816-ec75fe0733bc
+  - name: WINDOWS-POWERSHELL-EVENTS-PIPELINE
+    type: Pipeline
+    uuid: cdde0f45-3503-4df1-b0e9-944f27597e8f
+  - name: WINDOWS-PROCTREE-STATE-PIPELINE
+    type: Pipeline
+    uuid: 95b615e0-97c8-4fae-b702-f4760287ca81
+
+# Feeds a consumer's shipper must deliver for the pack to do anything. Channel
+# and collection-policy detail is in README.md.
+feed_contract:
+  - feed: WINDOWS-SECURITY-EVENTS
+    channel: Security
+    key_event_ids: [4688]
+  - feed: WINDOWS-POWERSHELL-EVENTS
+    channel: Microsoft-Windows-PowerShell/Operational
+    key_event_ids: [4104]

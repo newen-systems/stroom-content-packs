@@ -1,0 +1,105 @@
+{
+  "elements" : {
+    "add" : [ {
+      "id" : "jsonParser",
+      "type" : "JSONParser"
+    }, {
+      "id" : "splitFilter",
+      "type" : "SplitFilter"
+    }, {
+      "id" : "xsltFilter",
+      "type" : "XSLTFilter"
+    }, {
+      "id" : "eventsSchemaFilter",
+      "type" : "SchemaFilter"
+    }, {
+      "id" : "recordOutputFilter",
+      "type" : "RecordOutputFilter"
+    }, {
+      "id" : "xmlWriter",
+      "type" : "XMLWriter"
+    }, {
+      "id" : "streamAppender",
+      "type" : "StreamAppender"
+    } ]
+  },
+  "properties" : {
+    "add" : [ {
+      "element" : "jsonParser",
+      "name" : "addRootObject",
+      "value" : {
+        "boolean" : true
+      }
+    }, {
+      "element" : "splitFilter",
+      "name" : "splitDepth",
+      "value" : {
+        "integer" : 1
+      }
+    }, {
+      "element" : "splitFilter",
+      "name" : "splitCount",
+      "value" : {
+        "integer" : 100
+      }
+    }, {
+      "element" : "xsltFilter",
+      "name" : "xslt",
+      "value" : {
+        "entity" : {
+          "type" : "XSLT",
+          "uuid" : "6d24ebbb-7af1-4209-bff4-6f6f0266ed60",
+          "name" : "WINDOWS-SECURITY-EVENTS-XSLT"
+        }
+      }
+    }, {
+      "element" : "eventsSchemaFilter",
+      "name" : "namespaceURI",
+      "value" : {
+        "string" : "event-logging:3"
+      }
+    }, {
+      "element" : "eventsSchemaFilter",
+      "name" : "schemaGroup",
+      "value" : {
+        "string" : "EVENTS"
+      }
+    }, {
+      "element" : "xmlWriter",
+      "name" : "indentOutput",
+      "value" : {
+        "boolean" : true
+      }
+    }, {
+      "element" : "streamAppender",
+      "name" : "streamType",
+      "value" : {
+        "string" : "Events"
+      }
+    } ]
+  },
+  "pipelineReferences" : {
+    "add" : [ ]
+  },
+  "links" : {
+    "add" : [ {
+      "from" : "jsonParser",
+      "to" : "splitFilter"
+    }, {
+      "from" : "splitFilter",
+      "to" : "xsltFilter"
+    }, {
+      "from" : "xsltFilter",
+      "to" : "eventsSchemaFilter"
+    }, {
+      "from" : "eventsSchemaFilter",
+      "to" : "recordOutputFilter"
+    }, {
+      "from" : "recordOutputFilter",
+      "to" : "xmlWriter"
+    }, {
+      "from" : "xmlWriter",
+      "to" : "streamAppender"
+    } ]
+  }
+}
