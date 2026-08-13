@@ -1,3 +1,0 @@
-e2e-marker-round-1
-created-by=stroom-push-test
-edited-in-gitlab=round-2
