@@ -4,9 +4,16 @@
   "name" : "WINDOWS-SECURITY-EVENTS",
   "version" : "edca6c70-fda8-4300-b7e4-08cd3413d81f",
   "description" : "Windows Security channel via Fluent Bit",
+  "classification" : "",
   "encoding" : "UTF-8",
+  "contextEncoding" : "UTF-8",
   "retentionDayAge" : 365,
   "reference" : false,
   "streamType" : "Raw Events",
-  "status" : "RECEIVE"
+  "dataFormat" : "",
+  "contextFormat" : "",
+  "schema" : "",
+  "schemaVersion" : "",
+  "status" : "RECEIVE",
+  "volumeGroup" : "Default Volume Group"
 }

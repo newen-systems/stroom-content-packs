@@ -4,9 +4,16 @@
   "name" : "UAC-BITMAP-REFERENCE",
   "version" : "8dd38788-18bc-42d4-bb78-3f63e61a2f53",
   "description" : "UserAccountControl bitmap reference data (bit position -> flag name), loaded from data/uac-bitmap.tsv",
+  "classification" : "",
   "encoding" : "UTF-8",
+  "contextEncoding" : "UTF-8",
   "retentionDayAge" : 365,
   "reference" : true,
   "streamType" : "Raw Reference",
-  "status" : "RECEIVE"
+  "dataFormat" : "",
+  "contextFormat" : "",
+  "schema" : "",
+  "schemaVersion" : "",
+  "status" : "RECEIVE",
+  "volumeGroup" : "Default Volume Group"
 }

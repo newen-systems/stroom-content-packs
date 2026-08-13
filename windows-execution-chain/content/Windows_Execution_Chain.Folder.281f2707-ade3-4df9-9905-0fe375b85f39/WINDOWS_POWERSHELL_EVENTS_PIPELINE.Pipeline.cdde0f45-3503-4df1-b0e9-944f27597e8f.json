@@ -1,113 +1,137 @@
 {
   "elements" : {
     "add" : [ {
-      "id" : "jsonParser",
-      "type" : "JSONParser"
-    }, {
-      "id" : "splitFilter",
-      "type" : "SplitFilter"
-    }, {
-      "id" : "xsltFilter",
-      "type" : "XSLTFilter"
-    }, {
-      "id" : "eventsSchemaFilter",
-      "type" : "SchemaFilter"
-    }, {
-      "id" : "recordOutputFilter",
-      "type" : "RecordOutputFilter"
-    }, {
-      "id" : "xmlWriter",
-      "type" : "XMLWriter"
-    }, {
-      "id" : "streamAppender",
-      "type" : "StreamAppender"
-    } ]
+        "id" : "jsonParser",
+        "type" : "JSONParser"
+      }, {
+        "id" : "splitFilter",
+        "type" : "SplitFilter"
+      }, {
+        "id" : "xsltFilter",
+        "type" : "XSLTFilter"
+      }, {
+        "id" : "eventsSchemaFilter",
+        "type" : "SchemaFilter"
+      }, {
+        "id" : "recordOutputFilter",
+        "type" : "RecordOutputFilter"
+      }, {
+        "id" : "xmlWriter",
+        "type" : "XMLWriter"
+      }, {
+        "id" : "streamAppender",
+        "type" : "StreamAppender"
+      }, {
+        "id" : "recordCountRead",
+        "type" : "RecordCountFilter"
+      }, {
+        "id" : "recordCountWritten",
+        "type" : "RecordCountFilter"
+      } ]
   },
   "properties" : {
     "add" : [ {
-      "element" : "jsonParser",
-      "name" : "addRootObject",
-      "value" : {
-        "boolean" : true
-      }
-    }, {
-      "element" : "splitFilter",
-      "name" : "splitDepth",
-      "value" : {
-        "integer" : 1
-      }
-    }, {
-      "element" : "splitFilter",
-      "name" : "splitCount",
-      "value" : {
-        "integer" : 100
-      }
-    }, {
-      "element" : "xsltFilter",
-      "name" : "xslt",
-      "value" : {
-        "entity" : {
-          "type" : "XSLT",
-          "uuid" : "3f4f08ec-7656-4109-8779-899fa398c333",
-          "name" : "WINDOWS-POWERSHELL-EVENTS-XSLT"
+        "element" : "jsonParser",
+        "name" : "addRootObject",
+        "value" : {
+          "boolean" : true
         }
-      }
-    }, {
-      "element" : "eventsSchemaFilter",
-      "name" : "namespaceURI",
-      "value" : {
-        "string" : "event-logging:3"
-      }
-    }, {
-      "element" : "eventsSchemaFilter",
-      "name" : "schemaGroup",
-      "value" : {
-        "string" : "EVENTS"
-      }
-    }, {
-      "element" : "xmlWriter",
-      "name" : "indentOutput",
-      "value" : {
-        "boolean" : true
-      }
-    }, {
-      "element" : "streamAppender",
-      "name" : "streamType",
-      "value" : {
-        "string" : "Events"
-      }
-    } ]
+      }, {
+        "element" : "splitFilter",
+        "name" : "splitDepth",
+        "value" : {
+          "integer" : 1
+        }
+      }, {
+        "element" : "splitFilter",
+        "name" : "splitCount",
+        "value" : {
+          "integer" : 100
+        }
+      }, {
+        "element" : "xsltFilter",
+        "name" : "xslt",
+        "value" : {
+          "entity" : {
+            "type" : "XSLT",
+            "uuid" : "3f4f08ec-7656-4109-8779-899fa398c333",
+            "name" : "WINDOWS-POWERSHELL-EVENTS-XSLT"
+          }
+        }
+      }, {
+        "element" : "eventsSchemaFilter",
+        "name" : "namespaceURI",
+        "value" : {
+          "string" : "event-logging:3"
+        }
+      }, {
+        "element" : "eventsSchemaFilter",
+        "name" : "schemaGroup",
+        "value" : {
+          "string" : "EVENTS"
+        }
+      }, {
+        "element" : "xmlWriter",
+        "name" : "indentOutput",
+        "value" : {
+          "boolean" : true
+        }
+      }, {
+        "element" : "streamAppender",
+        "name" : "streamType",
+        "value" : {
+          "string" : "Events"
+        }
+      }, {
+        "element" : "recordCountRead",
+        "name" : "countRead",
+        "value" : {
+          "boolean" : true
+        }
+      }, {
+        "element" : "recordCountWritten",
+        "name" : "countRead",
+        "value" : {
+          "boolean" : false
+        }
+      } ]
   },
   "pipelineReferences" : {
     "add" : [ {
-      "element" : "xsltFilter",
-      "name" : "pipelineReference",
-      "pipeline" : {
-        "type" : "PlanB",
-        "uuid" : "fcec3542-67e8-44e3-99bc-50d09a71a2e8",
-        "name" : "proctree"
-      }
-    } ]
+        "element" : "xsltFilter",
+        "name" : "pipelineReference",
+        "pipeline" : {
+          "type" : "PlanB",
+          "uuid" : "fcec3542-67e8-44e3-99bc-50d09a71a2e8",
+          "name" : "proctree"
+        }
+      } ]
   },
   "links" : {
     "add" : [ {
-      "from" : "jsonParser",
-      "to" : "splitFilter"
-    }, {
-      "from" : "splitFilter",
-      "to" : "xsltFilter"
-    }, {
-      "from" : "xsltFilter",
-      "to" : "eventsSchemaFilter"
-    }, {
-      "from" : "eventsSchemaFilter",
-      "to" : "recordOutputFilter"
-    }, {
-      "from" : "recordOutputFilter",
-      "to" : "xmlWriter"
-    }, {
-      "from" : "xmlWriter",
-      "to" : "streamAppender"
-    } ]
+        "from" : "jsonParser",
+        "to" : "splitFilter"
+      }, {
+        "from" : "splitFilter",
+        "to" : "recordCountRead"
+      }, {
+        "from" : "xsltFilter",
+        "to" : "eventsSchemaFilter"
+      }, {
+        "from" : "eventsSchemaFilter",
+        "to" : "recordOutputFilter"
+      }, {
+        "from" : "recordOutputFilter",
+        "to" : "recordCountWritten"
+      }, {
+        "from" : "xmlWriter",
+        "to" : "streamAppender"
+      }, {
+        "from" : "recordCountRead",
+        "to" : "xsltFilter"
+      }, {
+        "from" : "recordCountWritten",
+        "to" : "xmlWriter"
+      } ]
   }
 }

@@ -1,27 +1,38 @@
 #!/usr/bin/env python3
-"""Verify and build a Stroom content pack.
+"""Verify, format and build a Stroom content pack.
 
-A Stroom content export is committable verbatim. Do not reformat it — measured
-on 7.12.6, an export is byte-stable between runs, and every "tidy-up" is a diff
-the importer reports as a change:
+A pack is committed in **Stroom's canonical export form**, so that the first
+bidirectional GitRepo sync produces zero no-op diffs. The canonical form was
+measured from a live Stroom 7.13 GitRepo push (commit ``a5d52b30`` on
+``infra/stroom-content-packs``, 2026-08-13):
 
-* Stripping the ``version`` token from a ``.meta`` does not remove noise, it
-  *creates* it. Stroom compares the incoming version against the stored one and
-  reports ``updatedFieldList: ["version"]`` for every document, so a stripped
-  pack rewrites all of its content on every single import.
-* Appending the trailing newline that exports omit rewrites the document body,
-  and Stroom reports ``["data"]`` on every XSLT.
+* Every text file ends with exactly one trailing newline.
+* ``.meta`` JSON is rendered in Jackson ``DefaultPrettyPrinter`` style —
+  2-space indent, ``"key" : value`` separators, one-line arrays.
+* A ``Feed`` ``.meta`` carries the complete document model: fields the author
+  omitted are materialised with their 7.13 defaults (``classification``,
+  ``contextEncoding``, ``dataFormat``, ``contextFormat``, ``schema``,
+  ``schemaVersion``, ``volumeGroup``) in Stroom's serialisation order.
 
-So this tool does not normalise anything. It checks the tree is importable and
-zips it. ``verify`` catches the two failures that actually break a shared pack:
-a ``.node`` whose ``path=`` still names the folder the document was exported
+(Earlier revisions of this tool refused to normalise, measured against 7.12.6
+zip exports which omitted trailing newlines and the default fields. The 7.13
+GitRepo exporter writes the complete form above, so the canonical target moved
+with it. ``volumeGroup`` is instance-specific; the default assumes the target
+instance keeps ``Default Volume Group``.)
+
+``fmt`` rewrites a tree into canonical form; ``verify`` fails on any file that
+is not canonical, plus the two failures that actually break a shared pack: a
+``.node`` whose ``path=`` still names the folder the document was exported
 from (which would plant that folder in a consumer's explorer), and a ``.meta``
 whose uuid disagrees with its filename (which silently creates a duplicate,
-because import matches on ``(type, uuid)`` and never on name).
+because import matches on ``(type, uuid)`` and never on name). The ``version``
+token stays committed verbatim — stripping it makes Stroom report
+``updatedFieldList: ["version"]`` for every document on every import.
 
 Usage::
 
     packtool.py verify <content_dir>
+    packtool.py fmt    <content_dir>
     packtool.py build  <content_dir> <out_zip>
 
 Standard library only, so the pack stays self-contained when copied elsewhere.
@@ -40,13 +51,87 @@ from typing import Iterator
 # document; these are the type-specific payloads that sit alongside them.
 BODY_SUFFIXES = (".xsl", ".json", ".xml", ".txt")
 
+# Every file the canonical form applies to (trailing newline, and for .meta
+# the canonical JSON rendering as well).
+TEXT_SUFFIXES = (".node", ".meta") + BODY_SUFFIXES
+
 # Stroom's optimistic-lock token. Stable between exports; it changes only when
 # the document is actually written, so it belongs in the committed pack.
 VERSION_KEY = "version"
 
+# Stroom 7.13 Feed serialisation order, and the defaults it materialises for
+# fields an author omits. Order and values measured from a live GitRepo push.
+FEED_FIELD_ORDER = (
+    "type", "uuid", "name", "version", "description", "classification",
+    "encoding", "contextEncoding", "retentionDayAge", "reference",
+    "streamType", "dataFormat", "contextFormat", "schema", "schemaVersion",
+    "status", "volumeGroup",
+)
+FEED_DEFAULTS = {
+    "classification": "",
+    "contextEncoding": "UTF-8",
+    "dataFormat": "",
+    "contextFormat": "",
+    "schema": "",
+    "schemaVersion": "",
+    "volumeGroup": "Default Volume Group",
+}
+
 
 class PackError(Exception):
     """A pack is malformed in a way that must not reach a consumer."""
+
+
+def _jackson_dumps(value, depth: int = 0) -> str:
+    """Render ``value`` the way Jackson's ``DefaultPrettyPrinter`` does.
+
+    Objects indent two spaces per level with ``"key" : value`` separators;
+    arrays render on one line with padded brackets; empty containers render
+    as ``{ }`` / ``[ ]``. This is what Stroom's exporter
+    (``SerializationFeature.INDENT_OUTPUT``) emits, so matching it exactly is
+    what keeps a Stroom push byte-identical to the committed pack.
+    """
+    pad = "  " * depth
+    inner = "  " * (depth + 1)
+    if isinstance(value, dict):
+        if not value:
+            return "{ }"
+        entries = ",\n".join(
+            f'{inner}{json.dumps(str(k), ensure_ascii=False)} : '
+            f'{_jackson_dumps(v, depth + 1)}'
+            for k, v in value.items()
+        )
+        return "{\n" + entries + "\n" + pad + "}"
+    if isinstance(value, list):
+        if not value:
+            return "[ ]"
+        items = ", ".join(_jackson_dumps(v, depth + 1) for v in value)
+        return "[ " + items + " ]"
+    return json.dumps(value, ensure_ascii=False)
+
+
+def canonical_meta(parsed: dict) -> dict:
+    """The canonical (complete, ordered) form of a parsed ``.meta``.
+
+    Only ``Feed`` documents gain fields: Stroom 7.13 materialises the
+    defaults above and fixes the field order. Every other type keeps its
+    fields untouched (their export form is already minimal); unknown Feed
+    fields are preserved after the known ones in their original order.
+    """
+    if parsed.get("type") != "Feed":
+        return dict(parsed)
+
+    merged = {**FEED_DEFAULTS, **parsed}
+    ordered = {k: merged[k] for k in FEED_FIELD_ORDER if k in merged}
+    ordered.update(
+        (k, v) for k, v in parsed.items() if k not in FEED_FIELD_ORDER
+    )
+    return ordered
+
+
+def render_meta(parsed: dict) -> str:
+    """Canonical file content for a ``.meta`` document, newline included."""
+    return _jackson_dumps(canonical_meta(parsed)) + "\n"
 
 
 def _node_fields(node_text: str) -> dict[str, str]:
@@ -102,6 +187,36 @@ def _sibling(path: Path, suffix: str) -> Path:
 def iter_docs(content_dir: Path) -> Iterator[Path]:
     """Yield every ``.node`` file in the tree — one per document."""
     yield from sorted(content_dir.rglob("*.node"))
+
+
+def _iter_text_files(content_dir: Path) -> Iterator[Path]:
+    """Every file in the tree the canonical form applies to."""
+    for path in sorted(content_dir.rglob("*")):
+        if path.is_file() and path.suffix in TEXT_SUFFIXES:
+            yield path
+
+
+def fmt_tree(content_dir: Path) -> list[str]:
+    """Rewrite the tree into canonical form; return the files changed."""
+    if not content_dir.is_dir():
+        raise PackError(f"{content_dir} is not a directory")
+
+    changed: list[str] = []
+    for path in _iter_text_files(content_dir):
+        original = path.read_text(encoding="utf-8")
+        if path.suffix == ".meta":
+            try:
+                updated = render_meta(json.loads(original))
+            except json.JSONDecodeError as exc:
+                raise PackError(
+                    f"{path.relative_to(content_dir)}: invalid JSON: {exc}"
+                ) from exc
+        else:
+            updated = original.rstrip("\n") + "\n"
+        if updated != original:
+            path.write_text(updated, encoding="utf-8")
+            changed.append(str(path.relative_to(content_dir)))
+    return changed
 
 
 def _verify_one(node: Path, content_dir: Path) -> list[str]:
@@ -169,6 +284,28 @@ def verify_tree(content_dir: Path) -> list[str]:
     ]
     problems.extend(f"{o}: body with no matching .node" for o in orphans)
 
+    # Canonical-form checks: a non-canonical file is the seed of a no-op diff
+    # on the pack's first bidirectional GitRepo sync.
+    for path in _iter_text_files(content_dir):
+        rel = path.relative_to(content_dir)
+        text = path.read_text(encoding="utf-8")
+        if path.suffix == ".meta":
+            try:
+                parsed = json.loads(text)
+            except json.JSONDecodeError:
+                continue  # already reported above
+            if text != render_meta(parsed):
+                problems.append(
+                    f"{rel}: not in canonical Stroom export form — run "
+                    f"`packtool.py fmt` (complete Feed fields, Jackson "
+                    f"rendering, trailing newline)"
+                )
+        elif not text.endswith("\n") or text.endswith("\n\n"):
+            problems.append(
+                f"{rel}: must end with exactly one trailing newline — run "
+                f"`packtool.py fmt`"
+            )
+
     return problems
 
 
@@ -198,6 +335,14 @@ def _cmd_verify(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_fmt(args: argparse.Namespace) -> int:
+    changed = fmt_tree(args.content_dir)
+    for rel in changed:
+        print(f"formatted {rel}")
+    print(f"OK: {len(changed)} file(s) rewritten into canonical form")
+    return 0
+
+
 def _cmd_build(args: argparse.Namespace) -> int:
     build_zip(args.content_dir, args.out_zip)
     print(f"built {args.out_zip} ({args.out_zip.stat().st_size} bytes)")
@@ -209,7 +354,8 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     for name, handler, helptext in (
-        ("verify", _cmd_verify, "check the tree is committable and importable"),
+        ("verify", _cmd_verify, "check the tree is canonical and importable"),
+        ("fmt", _cmd_fmt, "rewrite the tree into canonical Stroom export form"),
         ("build", _cmd_build, "verify, then zip for import"),
     ):
         cmd = sub.add_parser(name, help=helptext)

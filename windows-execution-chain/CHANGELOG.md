@@ -8,6 +8,24 @@ never on name, so a regenerated UUID creates a duplicate document rather than up
 the original, and a renamed pipeline element id is silently dropped by any inheriting
 pipeline. Any release that would change one is a new pack, not a new version.
 
+## 1.1.0 — 2026-08-13
+
+### Changed
+
+- Committed form is now **Stroom's canonical 7.13 export form** — complete Feed
+  `.meta` (defaults materialised, Stroom field order), Jackson JSON rendering,
+  trailing newline on every file — so a clean import followed by a GitRepo push
+  produces zero no-op diffs. `packtool.py` gained a `fmt` subcommand that
+  rewrites a tree into this form, and `verify` now fails on non-canonical files.
+  (Byte-equality proven against a live 7.13 GitRepo push.) Note: the canonical
+  Feed form bakes in `volumeGroup` — instance-specific; assumes
+  `Default Volume Group` on the target.
+- `WINDOWS-SECURITY-EVENTS-PIPELINE` and `WINDOWS-POWERSHELL-EVENTS-PIPELINE`
+  gained `RecordCountFilter` elements (`recordCountRead` after the splitter,
+  `recordCountWritten` after the record output filter) so processed record
+  counts flow into Stroom's processor metrics (records read/written per task,
+  now exported via `/stroomAdmin/prometheusMetrics`).
+
 ## 1.0.0 — 2026-08-12
 
 First release. Extracted from the deployment automation that had previously carried
