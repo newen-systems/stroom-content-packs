@@ -218,6 +218,25 @@ class TestFmt:
             "}"
         )
 
+    def test_jackson_arrays_do_not_add_an_indent_level(self):
+        """Array-of-objects renders as Stroom exports pipeline JSON: the item
+        object's keys sit one level inside the array's parent key and `}, {`
+        aligns with it (verified against a live 7.13 GitRepo push)."""
+        rendered = packtool._jackson_dumps(
+            {"elements": {"add": [{"id": "a"}, {"id": "b"}]}}
+        )
+        assert rendered == (
+            "{\n"
+            '  "elements" : {\n'
+            '    "add" : [ {\n'
+            '      "id" : "a"\n'
+            "    }, {\n"
+            '      "id" : "b"\n'
+            "    } ]\n"
+            "  }\n"
+            "}"
+        )
+
 
 class TestBuild:
     def test_zips_paths_relative_to_the_content_root(self, tmp_path):

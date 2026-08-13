@@ -105,7 +105,10 @@ def _jackson_dumps(value, depth: int = 0) -> str:
     if isinstance(value, list):
         if not value:
             return "[ ]"
-        items = ", ".join(_jackson_dumps(v, depth + 1) for v in value)
+        # Jackson's DefaultPrettyPrinter does not indent array content: items
+        # render at the array's own depth, so an object item's keys sit one
+        # level in and `}, {` aligns with the array's parent key.
+        items = ", ".join(_jackson_dumps(v, depth) for v in value)
         return "[ " + items + " ]"
     return json.dumps(value, ensure_ascii=False)
 
